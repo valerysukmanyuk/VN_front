@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Создать историю</title>
+  <link rel="stylesheet" href="{% static 'myapp/css/styles.css' %}" />
+  <link rel="stylesheet" href="{% static 'myapp/css/story_create.css' %}" />
+</head>
+<body>
+  <div class="create-layout">
+    <header class="topbar">
+      <div class="topbar__logo">DRAFTLINE</div>
+
+      <nav class="topbar__nav">
+        <a href="{% url 'index' %}">ГЛАВНАЯ</a>
+        <a href="#">КАК ЭТО РАБОТАЕТ</a>
+        <a href="#">ШАБЛОНЫ ИСТОРИЙ</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <a href="#" class="topbar__register">РЕГИСТРАЦИЯ</a>
+      </div>
+    </header>
+
+    <aside class="create-sidebar">
+      <a href="{% url 'story_create' %}" class="create-sidebar__item create-sidebar__item--active">
+        СОЗДАТЬ
+      </a>
+      <a href="#" class="create-sidebar__item">
+        БИБЛИОТЕКА
+      </a>
+      <a href="#" class="create-sidebar__item">
+        МАГАЗИН
+      </a>
+    </aside>
+
+    <main class="create-content">
+      <form method="post" class="story-form">
+        {% csrf_token %}
+
+        {% if form.errors %}
+          <div style="margin-bottom: 24px; padding: 16px; border-radius: 12px; background: #ffdede; color: #8b0000;">
+            {{ form.errors }}
+          </div>
+        {% endif %}
+
+        <section class="story-form__section">
+          <h2 class="story-form__title">Время</h2>
+
+          <div class="time-cards">
+            <label class="time-card">
+              <input type="radio" name="time_period" value="ancient" {% if form.time_period.value == 'ancient' %}checked{% endif %}>
+              <span class="time-card__box">
+                <img src="{% static 'myapp/img/time_ancient.svg' %}" alt="Древность">
+                <span class="time-card__label">Древность</span>
+              </span>
+            </label>
+
+            <label class="time-card">
+              <input type="radio" name="time_period" value="medieval" {% if form.time_period.value == 'medieval' %}checked{% endif %}>
+              <span class="time-card__box">
+                <img src="{% static 'myapp/img/time_medieval.svg' %}" alt="Средневековье">
+                <span class="time-card__label">Средневековье</span>
+              </span>
+            </label>
+
+            <label class="time-card">
+              <input type="radio" name="time_period" value="modern" {% if form.time_period.value == 'modern' %}checked{% endif %}>
+              <span class="time-card__box">
+                <img src="{% static 'myapp/img/time_modern.svg' %}" alt="Современность">
+                <span class="time-card__label">Современность</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.genre.id_for_label }}">Жанр</label>
+          {{ form.genre }}
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.tone.id_for_label }}">Тон</label>
+          {{ form.tone }}
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.main_character_name.id_for_label }}">Имя главного героя</label>
+          {{ form.main_character_name }}
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.main_character_description.id_for_label }}">
+            Описание главного героя
+          </label>
+          {{ form.main_character_description }}
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.secondary_characters.id_for_label }}">
+            Список имен второстепенных персонажей
+          </label>
+          {{ form.secondary_characters }}
+        </section>
+
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.antagonist_name.id_for_label }}">
+            Имя антагониста
+          </label>
+          {{ form.antagonist_name }}
+        </section>
+
+        <section class="story-form__section">
+          <h2 class="story-form__title">Сюжет</h2>
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.plot_setup.id_for_label }}">Завязка</label>
+          {{ form.plot_setup }}
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.plot_branches.id_for_label }}">Основные сюжетные ветки</label>
+          {{ form.plot_branches }}
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.player_choices.id_for_label }}">Ключевые выборы игрока</label>
+          {{ form.player_choices }}
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.climax.id_for_label }}">Кульминация</label>
+          {{ form.climax }}
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.resolution.id_for_label }}">Развязка</label>
+          {{ form.resolution }}
+        </section>
+
+        <section class="story-form__section">
+          <label class="story-form__label" for="{{ form.visual_style.id_for_label }}">Графический стиль</label>
+          {{ form.visual_style }}
+        </section>
+
+        <div class="story-form__actions">
+          <button type="submit" class="story-form__submit">СОЗДАТЬ</button>
+        </div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

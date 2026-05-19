@@ -1,0 +1,411 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Создание истории</title>
+  <link rel="stylesheet" href="{% static 'myapp/css/styles.css' %}" />
+  <link rel="stylesheet" href="{% static 'myapp/css/generation_progress.css' %}?v=8" />
+</head>
+<body>
+  <div class="progress-page">
+    <header class="progress-topbar">
+      <div class="progress-topbar__logo">BRANCHOUT</div>
+    </header>
+
+    <main class="progress-board">
+      <div class="agents-scene-wrap">
+        <section class="agents-scene" aria-label="Процесс генерации истории">
+          <svg class="agents-lines" aria-hidden="true"></svg>
+
+          <div
+            class="agent agent--orchestrator is-active"
+            data-agent="orchestrator"
+            data-label="ОРКЕСТРАТОР"
+            data-label-position="top"
+          >
+            <div class="agent__circle">
+              <img src="{% static 'myapp/img/orchestrator.svg' %}" alt="" />
+            </div>
+            <div class="agent__ring-label" aria-hidden="true"></div>
+          </div>
+
+          <div
+            class="agent agent--setting"
+            data-agent="setting"
+            data-orbit="true"
+            data-label="АГЕНТ СЕТИНГА"
+            data-label-position="bottom"
+          >
+            <div class="agent__circle">
+              <img src="{% static 'myapp/img/setting_agent.svg' %}" alt="" />
+            </div>
+            <div class="agent__ring-label" aria-hidden="true"></div>
+          </div>
+
+          <div
+            class="agent agent--outline"
+            data-agent="outline"
+            data-orbit="true"
+            data-label="АГЕНТ ПРЕДЫСТОРИИ"
+            data-label-position="bottom"
+          >
+            <div class="agent__circle">
+              <img src="{% static 'myapp/img/outline_agent.svg' %}" alt="" />
+            </div>
+            <div class="agent__ring-label" aria-hidden="true"></div>
+          </div>
+
+          <div
+            class="agent agent--char"
+            data-agent="char"
+            data-orbit="true"
+            data-label="АГЕНТ ПЕРСОНАЖЕЙ"
+            data-label-position="bottom"
+          >
+            <div class="agent__circle">
+              <img src="{% static 'myapp/img/char_agent.svg' %}" alt="" />
+            </div>
+            <div class="agent__ring-label" aria-hidden="true"></div>
+          </div>
+
+          <div
+            class="agent agent--loc"
+            data-agent="loc"
+            data-orbit="true"
+            data-label="АГЕНТ ЛОКАЦИЙ"
+            data-label-position="bottom"
+          >
+            <div class="agent__circle">
+              <img src="{% static 'myapp/img/loc_agent.svg' %}" alt="" />
+            </div>
+            <div class="agent__ring-label" aria-hidden="true"></div>
+          </div>
+
+          <div
+            class="agent agent--branch"
+            data-agent="branch"
+            data-orbit="true"
+            data-label="АГЕНТ ГРАФОВ"
+            data-label-position="bottom"
+          >
+            <div class="agent__circle">
+              <img src="{% static 'myapp/img/branch_agent.svg' %}" alt="" />
+            </div>
+            <div class="agent__ring-label" aria-hidden="true"></div>
+          </div>
+
+          <div
+            class="agent agent--writer"
+            data-agent="writer"
+            data-orbit="true"
+            data-label="АГЕНТ ПИСАТЕЛЬ"
+            data-label-position="bottom"
+          >
+            <div class="agent__circle">
+              <img src="{% static 'myapp/img/writer_agent.svg' %}" alt="" />
+            </div>
+            <div class="agent__ring-label" aria-hidden="true"></div>
+          </div>
+
+
+          <div
+            class="agent agent--critic"
+            data-agent="critic"
+            data-orbit="true"
+            data-label="АГЕНТ КРИТИК"
+            data-label-position="bottom"
+          >
+            <div class="agent__circle">
+              <img src="{% static 'myapp/img/critic_agent.svg' %}" alt="" />
+            </div>
+            <div class="agent__ring-label" aria-hidden="true"></div>
+          </div>
+
+          <div
+            class="agent agent--visual"
+            data-agent="visual"
+            data-orbit="true"
+            data-label="АГЕНТ ВИЗУАЛИЗАЦИИ"
+            data-label-position="bottom"
+          >
+            <div class="agent__circle">
+              <img src="{% static 'myapp/img/visual_agent.svg' %}" alt="" />
+            </div>
+            <div class="agent__ring-label" aria-hidden="true"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    const sceneWrap = document.querySelector(".agents-scene-wrap");
+    const scene = document.querySelector(".agents-scene");
+    const svg = document.querySelector(".agents-lines");
+    const allAgents = Array.from(document.querySelectorAll(".agent"));
+    const orbitAgents = Array.from(document.querySelectorAll(".agent[data-orbit='true']"));
+    const agentImages = Array.from(document.querySelectorAll(".agent img"));
+    const orchestrator = document.querySelector(".agent--orchestrator");
+
+    const generationId = "{{ generation_id|escapejs }}";
+    const progressUrl = "{% url 'generation_progress_state' %}?gid=" + encodeURIComponent(generationId);
+    const resultUrl = "{% url 'generation_result_state' %}?gid=" + encodeURIComponent(generationId);
+
+    const STAGE_TO_AGENT = {
+      queued: "orchestrator",
+      started: "orchestrator",
+      start: "orchestrator",
+      user_request_done: "orchestrator",
+
+      setting_agent_done: "setting",
+      outline_agent_done: "outline",
+      plot_threads_done: "branch",
+      branch_planner_done: "branch",
+      names_ready: "orchestrator",
+      char_agent_done: "char",
+      loc_agent_done: "loc",
+
+      scene_contracts_done: "writer",
+      writing_main: "writer",
+      branch_setup: "branch",
+
+      postprocess_choices: "critic",
+      postprocess_choices_done: "critic",
+      finalizing: "orchestrator",
+      completed: "orchestrator",
+      failed: "orchestrator"
+    };
+
+    const BASE_SCENE_WIDTH = 1200;
+    const BASE_SCENE_HEIGHT = 760;
+    const ORCHESTRATOR_X = 0.5;
+    const ORCHESTRATOR_Y = 0.18;
+    const ARC_START_DEG = 160;
+    const ARC_END_DEG = 20;
+    const LINE_GAP = 8;
+
+    let rafId = null;
+    let pollTimer = null;
+
+    function getAgentNode(agentKey) {
+      return document.querySelector(`[data-agent="${agentKey}"]`);
+    }
+
+    function getCircleMetrics(agentNode) {
+      const sceneRect = scene.getBoundingClientRect();
+      const circle = agentNode.querySelector(".agent__circle");
+      const rect = circle.getBoundingClientRect();
+
+      return {
+        cx: rect.left - sceneRect.left + rect.width / 2,
+        cy: rect.top - sceneRect.top + rect.height / 2,
+        r: Math.min(rect.width, rect.height) / 2
+      };
+    }
+
+    function fitScene() {
+      const wrapRect = sceneWrap.getBoundingClientRect();
+      const availableWidth = Math.max(wrapRect.width, 320);
+      const availableHeight = Math.max(wrapRect.height, 320);
+      const ratio = BASE_SCENE_WIDTH / BASE_SCENE_HEIGHT;
+
+      let width = availableWidth;
+      let height = width / ratio;
+
+      if (height > availableHeight) {
+        height = availableHeight;
+        width = height * ratio;
+      }
+
+      scene.style.width = `${width}px`;
+      scene.style.height = `${height}px`;
+    }
+
+    function positionAgents() {
+      const sceneWidth = scene.clientWidth;
+      const sceneHeight = scene.clientHeight;
+
+      const cx = sceneWidth * ORCHESTRATOR_X;
+      const cy = sceneHeight * ORCHESTRATOR_Y;
+
+      orchestrator.style.left = `${cx}px`;
+      orchestrator.style.top = `${cy}px`;
+
+      const radius = Math.min(sceneWidth * 0.305, sceneHeight * 0.47);
+      const step = orbitAgents.length > 1
+        ? (ARC_END_DEG - ARC_START_DEG) / (orbitAgents.length - 1)
+        : 0;
+
+      orbitAgents.forEach((agentNode, index) => {
+        const angleDeg = ARC_START_DEG + step * index;
+        const angleRad = angleDeg * Math.PI / 180;
+
+        const x = cx + Math.cos(angleRad) * radius;
+        const y = cy + Math.sin(angleRad) * radius;
+
+        agentNode.style.left = `${x}px`;
+        agentNode.style.top = `${y}px`;
+      });
+    }
+
+    function ensureLines() {
+      orbitAgents.forEach((agentNode) => {
+        const key = agentNode.dataset.agent;
+        if (svg.querySelector(`[data-to="${key}"]`)) return;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.dataset.to = key;
+        svg.appendChild(line);
+      });
+    }
+
+    function drawLines() {
+      const sceneRect = scene.getBoundingClientRect();
+
+
+      svg.setAttribute("viewBox", `0 0 ${sceneRect.width} ${sceneRect.height}`);
+      svg.setAttribute("width", sceneRect.width);
+      svg.setAttribute("height", sceneRect.height);
+
+      const source = getCircleMetrics(getAgentNode("orchestrator"));
+
+      orbitAgents.forEach((agentNode) => {
+        const target = getCircleMetrics(agentNode);
+        const key = agentNode.dataset.agent;
+        const line = svg.querySelector(`[data-to="${key}"]`);
+
+        const dx = target.cx - source.cx;
+        const dy = target.cy - source.cy;
+        const distance = Math.hypot(dx, dy) || 1;
+
+        const ux = dx / distance;
+        const uy = dy / distance;
+
+        const x1 = source.cx + ux * (source.r + LINE_GAP);
+        const y1 = source.cy + uy * (source.r + LINE_GAP);
+        const x2 = target.cx - ux * (target.r + LINE_GAP);
+        const y2 = target.cy - uy * (target.r + LINE_GAP);
+
+        line.setAttribute("x1", x1);
+        line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2);
+        line.setAttribute("y2", y2);
+      });
+    }
+
+    function activateAgent(agentKey) {
+      allAgents.forEach((agentNode) => {
+        agentNode.classList.toggle("is-active", agentNode.dataset.agent === agentKey);
+      });
+    }
+
+    function setStatusText(text) {
+      const el = document.querySelector("[data-progress-message]");
+      if (el) el.textContent = text || "";
+    }
+
+    function setPercent(percent) {
+      const el = document.querySelector("[data-progress-percent]");
+      if (el) el.textContent = `${percent || 0}%`;
+    }
+
+    function updateScene() {
+      fitScene();
+      positionAgents();
+      drawLines();
+    }
+
+    function queueUpdate() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateScene);
+    }
+
+    async function fetchProgress() {
+      try {
+        const response = await fetch(progressUrl, {
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          console.error("Progress error:", data);
+          return;
+        }
+
+        const stage = data.stage || "queued";
+        const percent = typeof data.percent === "number" ? data.percent : 0;
+        const message = data.message || "Генерация...";
+
+        setPercent(percent);
+        setStatusText(message);
+        document.title = `(${percent}%) ${message}`;
+
+        const agentKey = STAGE_TO_AGENT[stage] || "orchestrator";
+        activateAgent(agentKey);
+
+        if (data.status === "completed") {
+          clearInterval(pollTimer);
+          await fetchResult();
+          return;
+        }
+
+        if (data.status === "failed") {
+          clearInterval(pollTimer);
+          alert(data.error || data.message || "Генерация завершилась с ошибкой");
+        }
+      } catch (error) {
+        console.error("Polling error:", error);
+      }
+    }
+
+    async function fetchResult() {
+      try {
+        const response = await fetch(resultUrl, {
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+        const data = await response.json();
+        console.log("RESULT:", data);
+
+      } catch (error) {
+        console.error("Result fetch error:", error);
+      }
+    }
+
+    ensureLines();
+    queueUpdate();
+    activateAgent("orchestrator");
+
+    window.addEventListener("resize", queueUpdate);
+    window.addEventListener("load", queueUpdate);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(queueUpdate);
+    }
+
+    agentImages.forEach((img) => {
+      if (!img.complete) {
+        img.addEventListener("load", queueUpdate);
+        img.addEventListener("error", queueUpdate);
+      }
+    });
+
+    if ("ResizeObserver" in window) {
+      const resizeObserver = new ResizeObserver(queueUpdate);
+      resizeObserver.observe(sceneWrap);
+    }
+
+
+    setTimeout(queueUpdate, 50);
+    setTimeout(queueUpdate, 150);
+    setTimeout(queueUpdate, 300);
+
+    fetchProgress();
+    pollTimer = setInterval(fetchProgress, 2000);
+  })();
+</script>
+
+</body>
+</html>

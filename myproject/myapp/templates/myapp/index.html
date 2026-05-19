@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch Out</title>
+  <link rel="stylesheet" href="{% static 'myapp/css/styles.css' %}" />
+</head>
+<body>
+  <main class="page">
+    <aside class="sidebar panel panel--purple">
+      <div class="sidebar__top">
+        <div class="sidebar__brand">
+          <div class="sidebar__brand-text">
+            <div class="sidebar__brand-title">BRANCH OUT</div>
+            <div class="sidebar__brand-subtitle">генератор визуальных новелл</div>
+          </div>
+
+          <img
+            class="sidebar__logo"
+            src="{% static 'myapp/img/logo_block.svg' %}"
+            alt="Логотип Draftline"
+          />
+        </div>
+
+        <a href="#" class="login-btn">ВХОД</a>
+      </div>
+
+      <div class="sidebar__actions">
+        <a href="{% url 'story_create' %}" class="create-story-btn">
+          <span>СОЗДАТЬ <em>СВОЮ</em> ИСТОРИЮ</span>
+          <span class="create-story-btn__arrow">→</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="middle-column">
+      <section class="panel panel--light panel--middle-top">
+        <img class="prompt-image" src="{% static 'myapp/img/top_prompt.svg' %}" alt="Запрос пользователя" />
+        <img class="dotted-hands" src="{% static 'myapp/img/dotted_hands.svg' %}" alt="Декоративная графика" />
+      </section>
+
+      <section class="panel panel--light panel--middle-bottom">
+        <div class="story-preview">
+          <div class="story-preview__phone">
+            <img src="{% static 'myapp/img/knight.svg' %}" alt="Древний рыцарь в киберпанке" />
+          </div>
+
+          <div class="story-preview__dragon-card">
+            <img src="{% static 'myapp/img/dragon.svg' %}" alt="Меха-дракон" />
+          </div>
+
+          <span class="tag tag--green tag--knight">ДРЕВНИЙ РЫЦАРЬ</span>
+          <span class="tag tag--purple tag--cyber">КИБЕРПАНК</span>
+          <span class="tag tag--green tag--dragon">МЕХА-ДРАКОН?!?</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="right-column">
+      <section class="panel panel--light panel--right-top">
+        <h2 class="hero-title">ДАЙТЕ ВОЛЮ<br />ВООБРАЖЕНИЮ</h2>
+        <img class="brain-image" src="{% static 'myapp/img/brain.svg' %}" alt="Мозг" />
+      </section>
+
+      <section class="panel panel--light panel--right-main">
+        <h2 class="how-title">КАК ЭТО<br>РАБОТАЕТ</h2>
+        <div class="steps">
+          <div class="step step--1">
+            <svg class="step__line" viewBox="0 0 140 96" aria-hidden="true">
+              <path d="M8 6 C8 48, 24 76, 72 84" />
+            </svg>
+            <span class="step__pill">Опиши свою историю</span>
+          </div>
+
+          <div class="step step--2">
+            <svg class="step__line" viewBox="0 0 140 96" aria-hidden="true">
+              <path d="M8 6 C8 48, 24 76, 72 84" />
+            </svg>
+            <span class="step__pill">Наши агенты начнут свою работу</span>
+          </div>
+
+          <div class="step step--3">
+            <svg class="step__line" viewBox="0 0 140 96" aria-hidden="true">
+              <path d="M8 6 C8 48, 24 76, 72 84" />
+            </svg>
+            <span class="step__pill">Подожди, пока твоя история создается</span>
+          </div>
+
+          <div class="step step--4">
+            <span class="step__pill">Наслаждайся!</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="panel panel--purple panel--footer">
+        <div class="footer__title">СЛЕДИТЕ ЗА НОВОСТЯМИ</div>
+        <div class="footer__socials">
+          <a href="#" class="social social--mail" aria-label="Почта">
+            <span class="icon icon--mail"></span>
+          </a>
+          <a href="#" class="social social--telegram" aria-label="Telegram">
+            <span class="icon icon--telegram"></span>
+          </a>
+          <a href="#" class="social social--discord" aria-label="Discord">
+            <span class="icon icon--discord"></span>
+          </a>
+        </div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,252 @@
+:root {
+  --bg: #000;
+  --panel: #ececec;
+  --purple: #6f48fa;
+  --purple-2: #7d5af8;
+  --green: #abfb8d;
+  --text: #111;
+  --radius: 18px;
+  --border: 4px;
+  --muted: #e4e4e4;
+  --line: #8f8f8f;
+
+  --agent-size: 84px;
+  --orchestrator-size: 124px;
+
+  --agent-label-font-size: 11px;
+  --orchestrator-label-font-size: 12px;
+
+  --agent-label-gap: 10px;
+  --orchestrator-label-gap: 12px;
+}
+
+@font-face {
+  font-family: 'MontserratV';
+  src: url('../fnt/Montserrat-VariableFont_wght.ttf') format('truetype');
+  font-style: normal;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  height: 100vh;
+  background: var(--bg);
+  font-family: "Montserrat", Arial, sans-serif;
+  padding: clamp(6px, 1vw, 12px);
+  overflow: hidden;
+}
+
+.progress-page {
+  height: 100%;
+  display: grid;
+  grid-template-rows: clamp(54px, 7vh, 72px) 1fr;
+  gap: clamp(6px, 1vh, 10px);
+}
+
+.progress-topbar {
+  position: relative;
+  background: linear-gradient(90deg, var(--purple), var(--purple-2));
+  border: var(--border) solid #6f48fa;
+  border-radius: var(--radius);
+  min-height: 0;
+}
+
+.progress-topbar__logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-family: "MontserratV", "Montserrat", Arial, sans-serif;
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.progress-board {
+  background: #fff;
+  border: var(--border) solid #000;
+  border-radius: var(--radius);
+  padding: clamp(10px, 1.4vw, 18px);
+  overflow: hidden;
+}
+
+.agents-scene-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: clamp(8px, 2vh, 20px);
+  overflow: visible;
+}
+
+.agents-scene {
+  position: relative;
+  width: 1200px;
+  height: 760px;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: visible;
+}
+
+.agents-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.agents-lines line {
+  stroke: var(--line);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 7 7;
+  opacity: 0.95;
+}
+
+.agent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+
+.agent__circle {
+  position: relative;
+  z-index: 2;
+  width: var(--agent-size);
+  height: var(--agent-size);
+  border-radius: 50%;
+  background: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.52;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.agent__circle img {
+  display: block;
+  width: 58%;
+  max-width: 58%;
+  max-height: 58%;
+  filter: grayscale(1) opacity(0.38);
+  transition: filter 0.2s ease, opacity 0.2s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.agent--orchestrator .agent__circle {
+  width: var(--orchestrator-size);
+  height: var(--orchestrator-size);
+}
+
+.agent.is-active .agent__circle {
+  background: var(--green);
+  opacity: 1;
+  box-shadow:
+    0 0 0 7px rgba(171, 251, 141, 0.16),
+    0 0 0 13px rgba(171, 251, 141, 0.08);
+}
+
+.agent.is-active .agent__circle img {
+  filter: grayscale(1) opacity(0.46);
+}
+
+.agent__ring-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+.agent__ring-letter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  color: #111;
+  font-family: "MontserratV", "Montserrat", Arial, sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  white-space: pre;
+  transform-origin: center center;
+  user-select: none;
+}
+
+@media (max-width: 1100px) {
+  :root {
+    --agent-size: 76px;
+    --orchestrator-size: 112px;
+
+    --agent-label-font-size: 10px;
+    --orchestrator-label-font-size: 11px;
+
+    --agent-label-gap: 9px;
+    --orchestrator-label-gap: 11px;
+  }
+
+  .agents-lines line {
+    stroke-width: 3;
+    stroke-dasharray: 6 7;
+  }
+}
+
+
+@media (max-width: 820px) {
+  :root {
+    --agent-size: 68px;
+    --orchestrator-size: 100px;
+
+    --agent-label-font-size: 9px;
+    --orchestrator-label-font-size: 10px;
+
+    --agent-label-gap: 8px;
+    --orchestrator-label-gap: 10px;
+  }
+
+  .progress-topbar__logo {
+    font-size: clamp(19px, 3.5vw, 24px);
+  }
+
+  .agents-lines line {
+    stroke-width: 2.8;
+    stroke-dasharray: 5 6;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --agent-size: 60px;
+    --orchestrator-size: 90px;
+
+    --agent-label-font-size: 8px;
+    --orchestrator-label-font-size: 9px;
+
+    --agent-label-gap: 7px;
+    --orchestrator-label-gap: 9px;
+  }
+}
